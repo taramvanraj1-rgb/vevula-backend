@@ -239,3 +239,26 @@ app.listen(PORT, () => {
   console.log(`✅ Vexula Backend running on port ${PORT}`);
   console.log(`🌐 Health: http://localhost:${PORT}/`);
 });
+
+// ── CREATE INVOICE ──────────────────────────────────────
+app.post("/api/create-invoice", async (req, res) => {
+  try {
+    const { user_id, client_id, client_name, amount, description, due_date } = req.body;
+    if (!user_id || !amount) return res.json({ status: "error", message: "Missing fields" });
+
+    const invoice = await sbQuery("/rest/v1/invoices", "POST", {
+      user_id,
+      client_id: client_id || null,
+      client_name: client_name || "",
+      amount,
+      description: description || "",
+      due_date: due_date || null,
+      status: "pending",
+      created_at: new Date().toISOString(),
+    });
+
+    res.json({ status: "ok", message: "Invoice created!", invoice });
+  } catch (err) {
+    res.json({ status: "error", message: err.message });
+  }
+});
